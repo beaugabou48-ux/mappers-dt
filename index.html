@@ -30,7 +30,9 @@ a{color:inherit}
 .side a[aria-current]{background:var(--paper);box-shadow:inset 3px 0 0 var(--org);font-weight:700}
 .side .n{font-size:12px;background:var(--line);border-radius:10px;padding:1px 7px;flex:none}
 .side .gq{margin:4px 0 6px}
-.mobnav{display:none}
+.mobnav,.mtabs{display:none}
+.mtabs a{flex:1;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;background:var(--soft)}
+.mtabs a[aria-current]{background:var(--ink,#222);color:#fff;border-color:transparent}
 input,textarea,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
 textarea{min-height:120px;resize:vertical}
 button{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--org);color:#1d150e;cursor:pointer;white-space:nowrap}
@@ -75,7 +77,8 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
 .results a{display:block;padding:14px 18px;border-top:1px solid var(--line);text-decoration:none}
 .results a:first-child{border-top:0}
 @media(max-width:860px){.shell{grid-template-columns:1fr;gap:16px;padding-top:14px}.side{display:none}
- .mobnav{display:block;margin-bottom:14px}
+ .mtabs{display:flex;gap:8px;margin-bottom:12px}
+ body.howto .mobnav{display:block;margin-bottom:14px}
  .top small{display:none}.nick{margin-left:auto}.nick input{width:110px}.top img{height:32px}.top b{font-size:17px}}
 @media(max-width:520px){.list>article{grid-template-columns:1fr}.rc{grid-row:auto;grid-column:1;text-align:left}.rc b{display:inline;font-size:13px;margin-right:4px}.pn{grid-template-columns:1fr}.pn a.nx{grid-column:1}}
 </style></head><body>
@@ -90,7 +93,8 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
  <div id="g-nav"></div>
 </aside>
 <main>
-<div class="mobnav"><select id="mob" aria-label="Go to"></select></div>
+<nav class="mtabs" aria-label="Sections"><a href="#bugs" data-nav="bugs">Bugs</a><a href="#ideas" data-nav="ideas">Ideas</a><a href="#howto" data-nav="howto">How-to</a></nav>
+<div class="mobnav"><select id="mob" aria-label="Pick a guide"></select></div>
 
 <section id="v-board" hidden>
  <div class="head"><h1 id="b-title"></h1><button id="b-new">New post</button></div>
@@ -155,12 +159,12 @@ window.addEventListener("hashchange",route);
 function nav(){
  const nb=posts.filter(p=>p.board==="bugs").length,ni=posts.filter(p=>p.board==="ideas").length;
  $("n-bugs").textContent=nb;$("n-ideas").textContent=ni;
- for(const a of document.querySelectorAll("[data-nav]"))a.toggleAttribute("aria-current",a.dataset.nav===view);
+ for(const a of document.querySelectorAll("[data-nav]"))a.toggleAttribute("aria-current",a.dataset.nav===view);document.body.classList.toggle("howto",view==="howto");
  const q=$("gq").value.trim().toLowerCase();const all=sorted();const gs=all.filter(g=>!q||(g.title+" "+g.body).toLowerCase().includes(q));
  const cur=view==="howto"&&!(q&&!gid)?(gid||all[0]?.id):null;
  $("g-nav").innerHTML=SECS.map(s=>{const l=gs.filter(g=>secOf(g)===s);return l.length?`<h2>${esc(s)}</h2>`+l.map(g=>`<a href="#g-${esc(g.id)}" ${g.id===cur?"aria-current":""}>${esc(short(g.title))}</a>`).join(""):""}).join("")||(q?'<p class="note" style="padding:0 10px">No guide matches.</p>':"");
- $("mob").innerHTML=`<optgroup label="Forum"><option value="bugs">Bug reports (${nb})</option><option value="ideas">Suggestions (${ni})</option></optgroup>`+
-  SECS.map(s=>{const l=all.filter(g=>secOf(g)===s);return l.length?`<optgroup label="How-to: ${esc(s)}">${l.map(g=>`<option value="g-${esc(g.id)}">${esc(short(g.title))}</option>`).join("")}</optgroup>`:""}).join("");
+ $("mob").innerHTML=
+  SECS.map(s=>{const l=all.filter(g=>secOf(g)===s);return l.length?`<optgroup label="${esc(s)}">${l.map(g=>`<option value="g-${esc(g.id)}">${esc(short(g.title))}</option>`).join("")}</optgroup>`:""}).join("");
  $("mob").value=view==="howto"?(cur?"g-"+cur:""):view}
 $("mob").addEventListener("change",e=>{location.hash=e.target.value});
 $("gq").addEventListener("input",()=>{if($("gq").value.trim()){gid=null;if(view!=="howto"){location.hash="howto";return}if(location.hash!=="#howto"){history.replaceState(null,"","#howto")}}nav();gRender()});
