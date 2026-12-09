@@ -1,5 +1,5 @@
-// Supabase connection. The anon key is meant to be public; never put the service_role key here.
+// Supabase connection. This publishable key is meant to be public; never put a secret/service_role key here.
 window.FORUM_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://hasteeiqtpgppxnqzljt.supabase.co",
+  anonKey: "sb_publishable_kWVAzTC6l8J0liBLtaKTKg_uicXZuUp"
 };
