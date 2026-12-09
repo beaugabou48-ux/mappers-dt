@@ -19,7 +19,7 @@ a{color:inherit}
 .top .in{max-width:1240px;margin:auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px}
 .top img{height:40px;width:auto;display:block}
 .top b{font:20px "Archivo Black",sans-serif}
-.top small{margin-left:auto;font-size:13px;opacity:.75}.nick{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.nick input{width:150px;padding:6px 10px;background:#fff8;border-color:#fff4;color:#fbefdc}.nick input::placeholder{color:#fbefdcaa}
+.top small{margin-left:auto;font-size:13px;opacity:.75}.crewbtn{margin-left:12px;white-space:nowrap;color:#fbefdc;border-color:#fff4}.nick{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.nick input{width:150px;padding:6px 10px;background:#fff8;border-color:#fff4;color:#fbefdc}.nick input::placeholder{color:#fbefdcaa}
 .tape{height:6px;background:repeating-linear-gradient(-45deg,var(--org) 0 12px,#1d150e 12px 24px)}
 .shell{max-width:1240px;margin:auto;padding:24px max(3vw,14px) 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
 .side{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
@@ -82,7 +82,7 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
  .top small{display:none}.nick{margin-left:auto}.nick input{width:110px}.top img{height:32px}.top b{font-size:17px}}
 @media(max-width:520px){.list>article{grid-template-columns:1fr}.rc{grid-row:auto;grid-column:1;text-align:left}.rc b{display:inline;font-size:13px;margin-right:4px}.pn{grid-template-columns:1fr}.pn a.nx{grid-column:1}}
 </style></head><body>
-<header class="top"><div class="in"><img src="img/logo.png" alt="Dirt Town"><b>Map Makers</b><small>Unofficial community forum</small><label class="nick">Your name <input id="nick" maxlength="40" placeholder="Nickname" autocomplete="nickname"></label></div><div class="tape"></div></header>
+<header class="top"><div class="in"><img src="img/logo.png" alt="Dirt Town"><b>Map Makers</b><small>Unofficial community forum</small><button class="ghost sm crewbtn" id="crew-btn" type="button">Crew login</button><label class="nick">Your name <input id="nick" maxlength="40" placeholder="Nickname" autocomplete="nickname"></label></div><div class="tape"></div></header>
 <div class="shell">
 <aside class="side" aria-label="Forum navigation">
  <h2>Forum</h2>
@@ -96,6 +96,7 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
 <nav class="mtabs" aria-label="Sections"><a href="#bugs" data-nav="bugs">Bugs</a><a href="#ideas" data-nav="ideas">Ideas</a><a href="#howto" data-nav="howto">How-to</a></nav>
 <div class="mobnav"><select id="mob" aria-label="Pick a guide"></select></div>
 
+<form class="panel" style="margin-bottom:16px" id="g-pw" hidden><label for="pw">Crew password</label><div class="row"><input id="pw" type="password" autocomplete="off" style="flex:1 1 200px"><button>Unlock</button><button type="button" class="ghost" id="pw-x">Cancel</button></div><span class="note" id="pw-msg"></span></form>
 <section id="v-board" hidden>
  <div class="head"><h1 id="b-title"></h1><button id="b-new">New post</button></div>
  <p class="lead" id="b-lead"></p>
@@ -110,7 +111,7 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
 
 <section id="v-howto" hidden>
  <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="ghost sm" id="g-lock">Unlock editing</button><button class="sm" id="g-new" hidden>New guide</button></div>
- <form class="panel" id="g-pw" hidden><label for="pw">Crew password</label><div class="row"><input id="pw" type="password" autocomplete="off" style="flex:1 1 200px"><button>Unlock</button><button type="button" class="ghost" id="pw-x">Cancel</button></div><span class="note" id="pw-msg"></span></form>
+ 
  <form class="panel" id="g-ed" hidden>
   <h2 id="g-ed-h" style="font-size:20px">New guide</h2>
   <input id="g-t" maxlength="120" placeholder="Guide title" required aria-label="Guide title">
@@ -130,9 +131,8 @@ const BOARDS={bugs:{title:"Bug reports",lead:"Something broken in the editor or 
 const SECS=["Getting started","Editor tabs","Tips & tricks","Other"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PW="dirtcrew";
 let view="bugs",gid=null,posts=[],replies=[],guides=[],db=null,me="",owner=false,open=new Set(),unlocked=false,editing=null,gLoaded=false;
-try{unlocked=localStorage.getItem("dt-unlock")==="1"}catch(e){}
+let crew="";try{localStorage.removeItem("dt-unlock");crew=localStorage.getItem("dt-crew")||""}catch(e){};unlocked=!!crew;
 const when=t=>t?new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
 const nm=a=>a||"Someone";
 try{me=localStorage.getItem("dt-name")||""}catch(e){}
@@ -181,9 +181,9 @@ function render(){nav();if(view==="howto")return;
   <div class="rc"><b>${rs.length}</b>${rs.length===1?"reply":"replies"}</div>
   <h3 data-act="toggle" tabindex="0" role="button" aria-expanded="${isOpen}">${esc(p.title)}</h3>
   ${isOpen?`<div class="open"><div class="body">${esc(p.body)}</div>
-  <div class="reps">${rs.map(r=>`<div><div class="meta">${esc(nm(r.author))} · ${esc(when(r.created))}${((me&&r.author===me)||unlocked)?` · <a href="#${view}" data-act="delr" data-r="${esc(r.id)}">delete</a>`:""}</div><div class="body">${esc(r.body)}</div></div>`).join("")}
+  <div class="reps">${rs.map(r=>`<div><div class="meta">${esc(nm(r.author))} · ${esc(when(r.created))}${unlocked?` · <a href="#${view}" data-act="delr" data-r="${esc(r.id)}">delete</a>`:""}</div><div class="body">${esc(r.body)}</div></div>`).join("")}
   ${db?`<form class="row" data-act="reply"><textarea name="r" maxlength="3000" placeholder="Write a reply" aria-label="Reply" style="min-height:64px;flex:1 1 260px" required></textarea><button>Reply</button></form>`:""}</div>
-  <div class="row" style="margin-top:12px">${view==="bugs"&&mine?`<button class="ghost sm" data-act="status">${p.status==="fixed"?"Reopen":"Mark fixed"}</button>`:""}${mine?`<button class="ghost sm" data-act="del">Delete</button>`:""}</div></div>`:`<div class="ex">${esc(p.body.slice(0,160))}${p.body.length>160?"…":""}</div>`}</article>`}).join("")}
+  <div class="row" style="margin-top:12px">${view==="bugs"&&mine?`<button class="ghost sm" data-act="status">${p.status==="fixed"?"Reopen":"Mark fixed"}</button>`:""}${unlocked?`<button class="ghost sm" data-act="del">Delete</button>`:""}</div></div>`:`<div class="ex">${esc(p.body.slice(0,160))}${p.body.length>160?"…":""}</div>`}</article>`}).join("")}
 $("q").addEventListener("input",render);$("sort").addEventListener("change",render);
 $("b-new").addEventListener("click",()=>{$("compose").hidden=false;$("f-title").focus()});
 $("f-cancel").addEventListener("click",()=>{$("compose").hidden=true});
@@ -191,8 +191,8 @@ $("list").addEventListener("click",async e=>{const t=e.target.closest("[data-act
  if(t.dataset.act==="toggle"){open.has(id)?open.delete(id):open.add(id);render();return}
  if(!db)return;e.preventDefault();
  try{if(t.dataset.act==="status")await ok(db.from("posts").update({status:p.status==="fixed"?"open":"fixed"}).eq("id",id));
- if(t.dataset.act==="del"){if(t.dataset.sure){await ok(db.from("posts").delete().eq("id",id));}else{t.dataset.sure=1;t.textContent="Really delete?";return}}
- if(t.dataset.act==="delr")await ok(db.from("replies").delete().eq("id",t.dataset.r));await load()}catch(err){t.textContent="Didn't save"}});
+ if(t.dataset.act==="del"){if(t.dataset.sure){await ok(db.rpc("crew_delete",{pw:crew,kind:"post",row_id:id}));}else{t.dataset.sure=1;t.textContent="Really delete?";return}}
+ if(t.dataset.act==="delr")await ok(db.rpc("crew_delete",{pw:crew,kind:"reply",row_id:t.dataset.r}));await load()}catch(err){t.textContent="Didn't save"}});
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.act==="toggle"){e.preventDefault();e.target.click()}});
 $("list").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,id=f.closest("[data-id]").dataset.id,body=f.r.value.trim();if(!body||!db)return;
  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -203,7 +203,7 @@ $("compose").addEventListener("submit",async e=>{e.preventDefault();if(!db){$("f
  try{await ok(db.from("posts").insert({id,board:view,title,body,author:who(),status:"open"}));await load();$("f-title").value="";$("f-body").value="";$("f-msg").textContent="";$("compose").hidden=true;open.add(id);}
  catch(err){$("f-msg").textContent="Not posted: "+(err.message||err)}});
 
-function gRender(){$("g-lock").textContent=unlocked?"Lock editing":"Unlock editing";$("g-new").hidden=!unlocked||!db;
+function gRender(){$("g-lock").textContent=unlocked?"Lock editing":"Unlock editing";$("crew-btn").textContent=unlocked?"Log out crew":"Crew login";$("g-new").hidden=!unlocked||!db;
  if(view!=="howto")return;
  if(!guides.length){$("g-view").innerHTML='<div class="empty">'+(db||gLoaded?"No guides yet.":"Loading guides…")+'</div>';return}
  const q=$("gq").value.trim().toLowerCase();
@@ -219,10 +219,11 @@ function gRender(){$("g-lock").textContent=unlocked?"Lock editing":"Unlock editi
 $("g-view").addEventListener("click",async e=>{const s=e.target.closest("[data-s]");if(s){e.preventDefault();$(s.dataset.s)?.scrollIntoView({behavior:"smooth"});return}
  const b=e.target.closest("[data-ga]");if(!b||!db)return;const g=guides.find(x=>x.id===b.closest("[data-gid]").dataset.gid);
  if(b.dataset.ga==="edit")openEd(g);
- if(b.dataset.ga==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Really delete?";return}try{await ok(db.from("guides").delete().eq("id",g.id));await load();location.hash="howto"}catch(err){b.textContent="Not deleted"}}});
-$("g-lock").addEventListener("click",()=>{if(unlocked){unlocked=false;try{localStorage.removeItem("dt-unlock")}catch(e){};closeEd();gRender()}else{$("g-pw").hidden=false;$("pw").focus()}});
+ if(b.dataset.ga==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Really delete?";return}try{await ok(db.rpc("crew_delete",{pw:crew,kind:"guide",row_id:g.id}));await load();location.hash="howto"}catch(err){b.textContent="Not deleted"}}});
+function lockT(){if(unlocked){unlocked=false;crew="";try{localStorage.removeItem("dt-crew")}catch(e){};closeEd();render();gRender()}else{$("g-pw").hidden=false;window.scrollTo(0,0);$("pw").focus()}}
+$("g-lock").addEventListener("click",lockT);$("crew-btn").addEventListener("click",lockT);
 $("pw-x").addEventListener("click",()=>{$("g-pw").hidden=true});
-$("g-pw").addEventListener("submit",e=>{e.preventDefault();if($("pw").value.trim()===PW){unlocked=true;try{localStorage.setItem("dt-unlock","1")}catch(e){};$("g-pw").hidden=true;$("pw").value="";$("pw-msg").textContent="";gRender()}else $("pw-msg").textContent="Wrong password."});
+$("g-pw").addEventListener("submit",async e=>{e.preventDefault();if(!db){$("pw-msg").textContent="Not connected.";return}const v=$("pw").value.trim();$("pw-msg").textContent="Checking…";const {data,error}=await db.rpc("crew_check",{pw:v});if(!error&&data===true){crew=v;unlocked=true;try{localStorage.setItem("dt-crew",v)}catch(e){};$("g-pw").hidden=true;$("pw").value="";$("pw-msg").textContent="";render();gRender()}else $("pw-msg").textContent=error?"Could not check, try again.":"Wrong password."});
 function openEd(g){editing=g?g.id:null;$("g-ed-h").textContent=g?"Edit guide":"New guide";$("g-t").value=g?.title||"";$("g-b").value=g?.body||"";$("g-o").value=g?.order??"";$("g-sec").value=g?secOf(g):"Editor tabs";$("g-msg").textContent="";$("g-ed").hidden=false;$("g-view").hidden=true;prev();$("g-t").focus()}
 function closeEd(){$("g-ed").hidden=true;$("g-view").hidden=false}
 function prev(){$("g-prev").innerHTML="<h1>"+esc($("g-t").value||"Untitled")+"</h1><div class=\"gbody\">"+md($("g-b").value,"pv")+"</div>"}
@@ -230,7 +231,7 @@ $("g-t").addEventListener("input",prev);$("g-b").addEventListener("input",prev);
 $("g-new").addEventListener("click",()=>openEd(null));$("g-cancel").addEventListener("click",closeEd);
 $("g-ed").addEventListener("submit",async e=>{e.preventDefault();if(!db||!unlocked)return;const title=$("g-t").value.trim(),body=$("g-b").value.trim();if(!title||!body)return;
  const o=$("g-o").value===""?null:Number($("g-o").value);const id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,7);$("g-msg").textContent="Saving…";
- try{await ok(db.from("guides").upsert({id,title,body,sort_order:o,section:$("g-sec").value,editor:who(),updated:new Date().toISOString()}));await load();closeEd();location.hash="g-"+id;gRender()}catch(err){$("g-msg").textContent="Not saved: "+(err.message||err)}});
+ try{await ok(db.rpc("crew_guide_save",{pw:crew,g_id:id,g_title:title,g_body:body,g_section:$("g-sec").value,g_order:o,g_editor:who()}));await load();closeEd();location.hash="g-"+id;gRender()}catch(err){$("g-msg").textContent="Not saved: "+(err.message||err)}});
 
 const ok=async q=>{const {error}=await q;if(error)throw error};
 const ms=t=>t?Date.parse(t):0;
