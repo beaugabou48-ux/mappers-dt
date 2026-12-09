@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dirt Town Map Forum</title>
+<link rel="icon" href="img/logo.png"><meta name="description" content="Unofficial community forum for Dirt Town map makers: bug reports, suggestions and a how-to wiki for the map editor."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical crew wiki — fast to scan, no fluff.
+   IDEA: a site-office binder: tabbed sidebar, one page open at a time, hazard tape at the top.
+   PICTURE: the open guide or thread list itself, right under a slim branded bar.
+   COLOUR and TYPE: dirt brown bar, sand paper, safety orange accent; Archivo Black titles + Archivo.
+   LAYOUT: slim top bar, 260px sidebar + reading column; sidebar becomes a select row under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#f3ead9,#17110c);--paper:light-dark(#fffaf1,#241b14);--ink:light-dark(#2b1d12,#f2e6d4);--mute:light-dark(#7a6450,#b5a089);--line:light-dark(#e4d5bc,#3a2c21);--soft:light-dark(#f7efe1,#1d1610);--dirt:#5e3f27;--org:#f07a12;--orgink:light-dark(#b45309,#f59a3c);--ok:#3d8b4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.top{background:var(--dirt);color:#fbefdc;position:sticky;top:0;z-index:10}
+.top .in{max-width:1240px;margin:auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px}
+.top img{height:40px;width:auto;display:block}
+.top b{font:20px "Archivo Black",sans-serif}
+.top small{margin-left:auto;font-size:13px;opacity:.75}.nick{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.nick input{width:150px;padding:6px 10px;background:#fff8;border-color:#fff4;color:#fbefdc}.nick input::placeholder{color:#fbefdcaa}
+.tape{height:6px;background:repeating-linear-gradient(-45deg,var(--org) 0 12px,#1d150e 12px 24px)}
+.shell{max-width:1240px;margin:auto;padding:24px max(3vw,14px) 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.side{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.side h2{font:700 12px Archivo;color:var(--mute);margin:18px 10px 6px}
+.side h2:first-child{margin-top:0}
+.side a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:15px;line-height:1.3;min-height:38px;align-items:center}
+.side a:hover{background:var(--soft)}
+.side a[aria-current]{background:var(--paper);box-shadow:inset 3px 0 0 var(--org);font-weight:700}
+.side .n{font-size:12px;background:var(--line);border-radius:10px;padding:1px 7px;flex:none}
+.side .gq{margin:4px 0 6px}
+.mobnav{display:none}
+input,textarea,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:120px;resize:vertical}
+button{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--org);color:#1d150e;cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+.head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.head h1{font-size:clamp(28px,3.4vw,40px)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+form.panel{padding:18px;display:grid;gap:10px;margin-bottom:18px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:12px}
+.tools select{width:auto}
+.list>article{padding:16px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.list>article:first-child{border-top:0}
+.list h3{font-size:18px;cursor:pointer}
+.list h3:hover{color:var(--orgink)}
+.meta{font-size:13px;color:var(--mute)}
+.ex{grid-column:1;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.rc{grid-row:1/4;grid-column:2;text-align:center;font-size:12px;color:var(--mute);line-height:1.1;align-self:center}
+.rc b{display:block;font-size:20px;color:var(--ink)}
+.open{grid-column:1/-1;margin-top:8px}
+.body{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:12px;margin-right:6px}
+.tag.fixed{background:var(--ok);color:#fff}.tag.open-t{background:var(--org);color:#1d150e}
+.reps{border-left:3px solid var(--line);margin:14px 0 0;padding-left:14px;display:grid;gap:12px}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}
+.note{font-size:13px;color:var(--mute)}
+.crumb{font-size:13px;color:var(--orgink);font-weight:700;margin-bottom:6px}
+.doc{padding:clamp(18px,3vw,36px)}
+.doc h1{font-size:clamp(26px,3vw,36px);margin-bottom:8px}
+.sub{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sub a{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px 11px;text-decoration:none}
+.gbody{max-width:70ch}
+.gbody h4{font-size:19px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--org);scroll-margin-top:90px}
+.gbody p{margin:8px 0}.gbody ol,.gbody ul{padding-left:22px;margin:8px 0}.gbody li{margin:5px 0}
+kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;white-space:nowrap}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.pn a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+.pn a span{display:block;font:400 12px Archivo;color:var(--mute)}
+.pn a.nx{text-align:right;grid-column:2}
+.results a{display:block;padding:14px 18px;border-top:1px solid var(--line);text-decoration:none}
+.results a:first-child{border-top:0}
+@media(max-width:860px){.shell{grid-template-columns:1fr;gap:16px;padding-top:14px}.side{display:none}
+ .mobnav{display:block;margin-bottom:14px}
+ .top small{display:none}.nick{margin-left:auto}.nick input{width:110px}.top img{height:32px}.top b{font-size:17px}}
+@media(max-width:520px){.list>article{grid-template-columns:1fr}.rc{grid-row:auto;grid-column:1;text-align:left}.rc b{display:inline;font-size:13px;margin-right:4px}.pn{grid-template-columns:1fr}.pn a.nx{grid-column:1}}
+</style></head><body>
+<header class="top"><div class="in"><img src="img/logo.png" alt="Dirt Town"><b>Map Makers</b><small>Unofficial community forum</small><label class="nick">Your name <input id="nick" maxlength="40" placeholder="Nickname" autocomplete="nickname"></label></div><div class="tape"></div></header>
+<div class="shell">
+<aside class="side" aria-label="Forum navigation">
+ <h2>Forum</h2>
+ <a href="#bugs" data-nav="bugs">Bug reports<span class="n" id="n-bugs">0</span></a>
+ <a href="#ideas" data-nav="ideas">Suggestions<span class="n" id="n-ideas">0</span></a>
+ <h2>How-to wiki</h2>
+ <input class="gq" id="gq" type="search" placeholder="Search guides" aria-label="Search guides">
+ <div id="g-nav"></div>
+</aside>
+<main>
+<div class="mobnav"><select id="mob" aria-label="Go to"></select></div>
+
+<section id="v-board" hidden>
+ <div class="head"><h1 id="b-title"></h1><button id="b-new">New post</button></div>
+ <p class="lead" id="b-lead"></p>
+ <form class="panel" id="compose" hidden>
+  <input id="f-title" maxlength="120" placeholder="Title" required aria-label="Title">
+  <textarea id="f-body" maxlength="5000" required aria-label="Details"></textarea>
+  <div class="row"><button type="submit">Post</button><button type="button" class="ghost" id="f-cancel">Cancel</button><span class="note" id="f-msg"></span></div>
+ </form>
+ <div class="tools"><input id="q" type="search" placeholder="Search this board" aria-label="Search"><select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="act">Recently active</option></select></div>
+ <div class="panel list" id="list"><div class="empty">Loading posts…</div></div>
+</section>
+
+<section id="v-howto" hidden>
+ <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="ghost sm" id="g-lock">Unlock editing</button><button class="sm" id="g-new" hidden>New guide</button></div>
+ <form class="panel" id="g-pw" hidden><label for="pw">Crew password</label><div class="row"><input id="pw" type="password" autocomplete="off" style="flex:1 1 200px"><button>Unlock</button><button type="button" class="ghost" id="pw-x">Cancel</button></div><span class="note" id="pw-msg"></span></form>
+ <form class="panel" id="g-ed" hidden>
+  <h2 id="g-ed-h" style="font-size:20px">New guide</h2>
+  <input id="g-t" maxlength="120" placeholder="Guide title" required aria-label="Guide title">
+  <textarea id="g-b" maxlength="20000" style="min-height:260px" required aria-label="Guide text" placeholder="## A sub-section&#10;1. A numbered step&#10;- A bullet point&#10;**bold**, [button] for a key or button"></textarea>
+  <p class="note" style="margin:0">Lines starting with <b>##</b> make a sub-section, <b>1.</b> steps, <b>-</b> bullets. <b>**bold**</b>, <b>[button]</b> shows a key.</p>
+  <div class="row"><select id="g-sec" aria-label="Section" style="width:auto"><option>Getting started</option><option>Editor tabs</option><option>Tips &amp; tricks</option><option>Other</option></select><input id="g-o" type="number" step="1" style="width:110px" aria-label="Order" title="Order (lower shows first)" placeholder="Order"><button>Save guide</button><button type="button" class="ghost" id="g-cancel">Cancel</button><span class="note" id="g-msg"></span></div>
+  <div class="note">Preview</div><div class="panel doc" id="g-prev"></div>
+ </form>
+ <div id="g-view"><div class="empty">Loading guides…</div></div>
+</section>
+</main></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const BOARDS={bugs:{title:"Bug reports",lead:"Something broken in the editor or a map? Say what you did, what you expected, and what happened.",ph:"Steps to reproduce:\n1.\n2.\nWhat happened:\nWhat I expected:"},ideas:{title:"Suggestions",lead:"Ideas for tools, maps, or this wiki.",ph:"Your idea, and why it would help"}};
+const SECS=["Getting started","Editor tabs","Tips & tricks","Other"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PW="dirtcrew";
+let view="bugs",gid=null,posts=[],replies=[],guides=[],db=null,me="",owner=false,open=new Set(),unlocked=false,editing=null,gLoaded=false;
+try{unlocked=localStorage.getItem("dt-unlock")==="1"}catch(e){}
+const when=t=>t?new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
+const nm=a=>a||"Someone";
+try{me=localStorage.getItem("dt-name")||""}catch(e){}
+$("nick").value=me;$("nick").addEventListener("change",()=>{me=$("nick").value.trim().slice(0,40);try{localStorage.setItem("dt-name",me)}catch(e){};render();gRender()});
+const who=()=>me||"Someone";
+const secOf=g=>SECS.includes(g.section)?g.section:(g.order??99)<10?"Getting started":(g.order??99)<30?"Editor tabs":g.order!=null?"Tips & tricks":"Other";
+const sorted=()=>[...guides].sort((a,b)=>SECS.indexOf(secOf(a))-SECS.indexOf(secOf(b))||(a.order??999)-(b.order??999)||a.title.localeCompare(b.title));
+const short=t=>{const [a,...b]=t.split(":");const r=b.join(":").trim();return /^tips?$/i.test(a.trim())&&r?r[0].toUpperCase()+r.slice(1):a};
+function md(t,pre,subs){const L=esc(t).split("\n");let o="",list="",n=0;const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]\n]{1,30})\]/g,"<kbd>$1</kbd>");
+ const close=()=>{if(list){o+="</"+list+">";list=""}};
+ for(const l of L){let m;if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();o+="<ol>";list="ol"}o+="<li>"+inl(m[1])+"</li>"}
+ else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!=="ul"){close();o+="<ul>";list="ul"}o+="<li>"+inl(m[1])+"</li>"}
+ else if(m=l.match(/^##\s*(.*)/)){close();n++;const hid=pre+"-s"+n;subs&&subs.push([hid,m[1].replace(/\*\*/g,"")]);o+=`<h4 id="${hid}">`+inl(m[1])+"</h4>"}
+ else if(l.trim()){close();o+="<p>"+inl(l)+"</p>"}else close()}
+ close();return o}
+
+function route(){const h=location.hash.slice(1);
+ if(h.startsWith("g-")){view="howto";gid=h.slice(2)}else{view=["bugs","ideas","howto"].includes(h)?h:"bugs";if(view==="howto")gid=null}
+ $("v-howto").hidden=view!=="howto";$("v-board").hidden=view==="howto";
+ if(view!=="howto"){const b=BOARDS[view];$("b-title").textContent=b.title;$("b-lead").textContent=b.lead;$("f-body").placeholder=b.ph;$("compose").hidden=true;render()}
+ nav();gRender();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+function nav(){
+ const nb=posts.filter(p=>p.board==="bugs").length,ni=posts.filter(p=>p.board==="ideas").length;
+ $("n-bugs").textContent=nb;$("n-ideas").textContent=ni;
+ for(const a of document.querySelectorAll("[data-nav]"))a.toggleAttribute("aria-current",a.dataset.nav===view);
+ const q=$("gq").value.trim().toLowerCase();const all=sorted();const gs=all.filter(g=>!q||(g.title+" "+g.body).toLowerCase().includes(q));
+ const cur=view==="howto"&&!(q&&!gid)?(gid||all[0]?.id):null;
+ $("g-nav").innerHTML=SECS.map(s=>{const l=gs.filter(g=>secOf(g)===s);return l.length?`<h2>${esc(s)}</h2>`+l.map(g=>`<a href="#g-${esc(g.id)}" ${g.id===cur?"aria-current":""}>${esc(short(g.title))}</a>`).join(""):""}).join("")||(q?'<p class="note" style="padding:0 10px">No guide matches.</p>':"");
+ $("mob").innerHTML=`<optgroup label="Forum"><option value="bugs">Bug reports (${nb})</option><option value="ideas">Suggestions (${ni})</option></optgroup>`+
+  SECS.map(s=>{const l=all.filter(g=>secOf(g)===s);return l.length?`<optgroup label="How-to: ${esc(s)}">${l.map(g=>`<option value="g-${esc(g.id)}">${esc(short(g.title))}</option>`).join("")}</optgroup>`:""}).join("");
+ $("mob").value=view==="howto"?(cur?"g-"+cur:""):view}
+$("mob").addEventListener("change",e=>{location.hash=e.target.value});
+$("gq").addEventListener("input",()=>{if($("gq").value.trim()){gid=null;if(view!=="howto"){location.hash="howto";return}if(location.hash!=="#howto"){history.replaceState(null,"","#howto")}}nav();gRender()});
+
+function render(){nav();if(view==="howto")return;
+ const q=$("q").value.trim().toLowerCase();
+ const last=p=>Math.max(p.created||0,...replies.filter(r=>r.post===p.id).map(r=>r.created||0));
+ let list=posts.filter(p=>p.board===view&&(!q||(p.title+" "+p.body).toLowerCase().includes(q)));
+ list.sort($("sort").value==="act"?(a,b)=>last(b)-last(a):(a,b)=>(b.created||0)-(a.created||0));
+ if(!db&&!posts.length){$("list").innerHTML='<div class="empty">The forum is not connected to its database yet.</div>';return}
+ if(!list.length){$("list").innerHTML='<div class="empty">'+(q?"No posts match that search.":"No posts yet. Be the first: click New post.")+'</div>';return}
+ $("list").innerHTML=list.map(p=>{const rs=replies.filter(r=>r.post===p.id).sort((a,b)=>a.created-b.created);const isOpen=open.has(p.id);const mine=(me&&p.author===me)||unlocked;
+  return `<article data-id="${esc(p.id)}"><div class="meta">${view==="bugs"?`<span class="tag ${p.status==="fixed"?"fixed":"open-t"}">${p.status==="fixed"?"Fixed":"Open"}</span>`:""}${esc(nm(p.author))} · ${esc(when(p.created))}</div>
+  <div class="rc"><b>${rs.length}</b>${rs.length===1?"reply":"replies"}</div>
+  <h3 data-act="toggle" tabindex="0" role="button" aria-expanded="${isOpen}">${esc(p.title)}</h3>
+  ${isOpen?`<div class="open"><div class="body">${esc(p.body)}</div>
+  <div class="reps">${rs.map(r=>`<div><div class="meta">${esc(nm(r.author))} · ${esc(when(r.created))}${((me&&r.author===me)||unlocked)?` · <a href="#${view}" data-act="delr" data-r="${esc(r.id)}">delete</a>`:""}</div><div class="body">${esc(r.body)}</div></div>`).join("")}
+  ${db?`<form class="row" data-act="reply"><textarea name="r" maxlength="3000" placeholder="Write a reply" aria-label="Reply" style="min-height:64px;flex:1 1 260px" required></textarea><button>Reply</button></form>`:""}</div>
+  <div class="row" style="margin-top:12px">${view==="bugs"&&mine?`<button class="ghost sm" data-act="status">${p.status==="fixed"?"Reopen":"Mark fixed"}</button>`:""}${mine?`<button class="ghost sm" data-act="del">Delete</button>`:""}</div></div>`:`<div class="ex">${esc(p.body.slice(0,160))}${p.body.length>160?"…":""}</div>`}</article>`}).join("")}
+$("q").addEventListener("input",render);$("sort").addEventListener("change",render);
+$("b-new").addEventListener("click",()=>{$("compose").hidden=false;$("f-title").focus()});
+$("f-cancel").addEventListener("click",()=>{$("compose").hidden=true});
+$("list").addEventListener("click",async e=>{const t=e.target.closest("[data-act]");if(!t||t.tagName==="FORM")return;const id=t.closest("[data-id]")?.dataset.id;const p=posts.find(x=>x.id===id);
+ if(t.dataset.act==="toggle"){open.has(id)?open.delete(id):open.add(id);render();return}
+ if(!db)return;e.preventDefault();
+ try{if(t.dataset.act==="status")await ok(db.from("posts").update({status:p.status==="fixed"?"open":"fixed"}).eq("id",id));
+ if(t.dataset.act==="del"){if(t.dataset.sure){await ok(db.from("posts").delete().eq("id",id));}else{t.dataset.sure=1;t.textContent="Really delete?";return}}
+ if(t.dataset.act==="delr")await ok(db.from("replies").delete().eq("id",t.dataset.r));await load()}catch(err){t.textContent="Didn't save"}});
+$("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.act==="toggle"){e.preventDefault();e.target.click()}});
+$("list").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,id=f.closest("[data-id]").dataset.id,body=f.r.value.trim();if(!body||!db)return;
+ const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ try{await ok(db.from("replies").insert({id:rid,post:id,body,author:who()}));await load()}catch(err){f.querySelector("button").textContent="Not sent"}});
+$("compose").addEventListener("submit",async e=>{e.preventDefault();if(!db){$("f-msg").textContent="The forum isn't connected yet.";return}
+ const title=$("f-title").value.trim(),body=$("f-body").value.trim();if(!title||!body)return;
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);$("f-msg").textContent="Posting…";
+ try{await ok(db.from("posts").insert({id,board:view,title,body,author:who(),status:"open"}));await load();$("f-title").value="";$("f-body").value="";$("f-msg").textContent="";$("compose").hidden=true;open.add(id);}
+ catch(err){$("f-msg").textContent="Not posted: "+(err.message||err)}});
+
+function gRender(){$("g-lock").textContent=unlocked?"Lock editing":"Unlock editing";$("g-new").hidden=!unlocked||!db;
+ if(view!=="howto")return;
+ if(!guides.length){$("g-view").innerHTML='<div class="empty">'+(db||gLoaded?"No guides yet.":"Loading guides…")+'</div>';return}
+ const q=$("gq").value.trim().toLowerCase();
+ if(q&&!gid){const hits=sorted().filter(g=>(g.title+" "+g.body).toLowerCase().includes(q));
+  $("g-view").innerHTML=`<h1 style="font-size:28px;margin-bottom:12px">Search: ${esc(q)}</h1>`+(hits.length?`<div class="panel results">${hits.map(g=>{const b=g.body.replace(/[#*\[\]]/g,"");const i=Math.max(0,b.toLowerCase().indexOf(q));return `<a href="#g-${esc(g.id)}"><div class="crumb">${esc(secOf(g))}</div><b>${esc(g.title)}</b><div class="meta">…${esc(b.slice(Math.max(0,i-50),i+90))}…</div></a>`}).join("")}</div>`:'<div class="empty">No guide matches.</div>');return}
+ const all=sorted();const g=all.find(x=>x.id===gid)||all[0];const i=all.indexOf(g);const pv=all[i-1],nx=all[i+1];
+ const subs=[];const body=md(g.body,"g-"+g.id,subs);
+ $("g-view").innerHTML=`<article class="panel doc" data-gid="${esc(g.id)}"><div class="crumb">${esc(secOf(g))}</div><h1>${esc(g.title)}</h1>
+ <div class="row meta"><span>${g.editor?"Last edited by "+esc(nm(g.editor))+" · ":""}${esc(when(g.updated))}</span>${unlocked&&db?`<button class="ghost sm" data-ga="edit">Edit</button><button class="ghost sm" data-ga="del">Delete</button>`:""}</div>
+ ${subs.length>1?`<div class="sub" role="navigation" aria-label="On this page">${subs.map(([h,t])=>`<a href="#g-${esc(g.id)}" data-s="${h}">${t}</a>`).join("")}</div>`:""}
+ <div class="gbody">${body}</div>
+ <div class="pn">${pv?`<a href="#g-${esc(pv.id)}"><span>Previous</span>${esc(short(pv.title))}</a>`:""}${nx?`<a class="nx" href="#g-${esc(nx.id)}"><span>Next</span>${esc(short(nx.title))}</a>`:""}</div></article>`}
+$("g-view").addEventListener("click",async e=>{const s=e.target.closest("[data-s]");if(s){e.preventDefault();$(s.dataset.s)?.scrollIntoView({behavior:"smooth"});return}
+ const b=e.target.closest("[data-ga]");if(!b||!db)return;const g=guides.find(x=>x.id===b.closest("[data-gid]").dataset.gid);
+ if(b.dataset.ga==="edit")openEd(g);
+ if(b.dataset.ga==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Really delete?";return}try{await ok(db.from("guides").delete().eq("id",g.id));await load();location.hash="howto"}catch(err){b.textContent="Not deleted"}}});
+$("g-lock").addEventListener("click",()=>{if(unlocked){unlocked=false;try{localStorage.removeItem("dt-unlock")}catch(e){};closeEd();gRender()}else{$("g-pw").hidden=false;$("pw").focus()}});
+$("pw-x").addEventListener("click",()=>{$("g-pw").hidden=true});
+$("g-pw").addEventListener("submit",e=>{e.preventDefault();if($("pw").value.trim()===PW){unlocked=true;try{localStorage.setItem("dt-unlock","1")}catch(e){};$("g-pw").hidden=true;$("pw").value="";$("pw-msg").textContent="";gRender()}else $("pw-msg").textContent="Wrong password."});
+function openEd(g){editing=g?g.id:null;$("g-ed-h").textContent=g?"Edit guide":"New guide";$("g-t").value=g?.title||"";$("g-b").value=g?.body||"";$("g-o").value=g?.order??"";$("g-sec").value=g?secOf(g):"Editor tabs";$("g-msg").textContent="";$("g-ed").hidden=false;$("g-view").hidden=true;prev();$("g-t").focus()}
+function closeEd(){$("g-ed").hidden=true;$("g-view").hidden=false}
+function prev(){$("g-prev").innerHTML="<h1>"+esc($("g-t").value||"Untitled")+"</h1><div class=\"gbody\">"+md($("g-b").value,"pv")+"</div>"}
+$("g-t").addEventListener("input",prev);$("g-b").addEventListener("input",prev);
+$("g-new").addEventListener("click",()=>openEd(null));$("g-cancel").addEventListener("click",closeEd);
+$("g-ed").addEventListener("submit",async e=>{e.preventDefault();if(!db||!unlocked)return;const title=$("g-t").value.trim(),body=$("g-b").value.trim();if(!title||!body)return;
+ const o=$("g-o").value===""?null:Number($("g-o").value);const id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,7);$("g-msg").textContent="Saving…";
+ try{await ok(db.from("guides").upsert({id,title,body,sort_order:o,section:$("g-sec").value,editor:who(),updated:new Date().toISOString()}));await load();closeEd();location.hash="g-"+id;gRender()}catch(err){$("g-msg").textContent="Not saved: "+(err.message||err)}});
+
+const ok=async q=>{const {error}=await q;if(error)throw error};
+const ms=t=>t?Date.parse(t):0;
+async function load(){const [p,r,g]=await Promise.all([db.from("posts").select("*"),db.from("replies").select("*"),db.from("guides").select("*")]);
+ if(p.error||r.error||g.error)throw p.error||r.error||g.error;
+ posts=p.data.map(x=>({...x,created:ms(x.created)}));replies=r.data.map(x=>({...x,created:ms(x.created)}));
+ guides=g.data.map(x=>({...x,order:x.sort_order,updated:ms(x.updated)}));gLoaded=true;render();gRender()}
+route();
+(async()=>{const C=window.FORUM_CONFIG||{};
+ if(!window.supabase||!C.url||!C.anonKey||C.url.includes("YOUR_")){gLoaded=true;render();$("g-view").innerHTML='<div class="empty">The forum isn\'t connected to its database yet.</div>';return}
+ db=window.supabase.createClient(C.url,C.anonKey);
+ try{await load()}catch(e){$("list").innerHTML='<div class="empty">Could not load posts.</div>';$("g-view").innerHTML='<div class="empty">Could not load guides.</div>'}
+ setInterval(()=>{if(!document.hidden&&$("g-ed").hidden&&$("compose").hidden)load().catch(()=>{})},20000);
+})();
+}
+</script></body></html>
