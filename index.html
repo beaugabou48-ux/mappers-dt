@@ -81,7 +81,7 @@ kbd{font:700 13px Archivo;background:var(--soft);border:1px solid var(--line);bo
  body.howto .mobnav{display:block;margin-bottom:14px}
  .top small{display:none}.nick{margin-left:auto}.nick input{width:110px}.top img{height:32px}.top b{font-size:17px}}
 @media(max-width:520px){.list>article{grid-template-columns:1fr}.rc{grid-row:auto;grid-column:1;text-align:left}.rc b{display:inline;font-size:13px;margin-right:4px}.pn{grid-template-columns:1fr}.pn a.nx{grid-column:1}}
-</style></head><body>
+.shot{margin:14px 0}.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(0,0,0,.15)}.shot figcaption{font-size:13px;opacity:.7;margin-top:4px}</style></head><body>
 <header class="top"><div class="in"><img src="img/logo.png" alt="Dirt Town"><b>Map Makers</b><small>Unofficial community forum</small><button class="ghost sm crewbtn" id="crew-btn" type="button">Crew login</button><label class="nick">Your name <input id="nick" maxlength="40" placeholder="Nickname" autocomplete="nickname"></label></div><div class="tape"></div></header>
 <div class="shell">
 <aside class="side" aria-label="Forum navigation">
@@ -145,6 +145,7 @@ function md(t,pre,subs){const L=esc(t).split("\n");let o="",list="",n=0;const in
  const close=()=>{if(list){o+="</"+list+">";list=""}};
  for(const l of L){let m;if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();o+="<ol>";list="ol"}o+="<li>"+inl(m[1])+"</li>"}
  else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!=="ul"){close();o+="<ul>";list="ul"}o+="<li>"+inl(m[1])+"</li>"}
+ else if(m=l.match(/^!\[([^\]]*)\]\((img\/[\w.-]+\.(?:jpg|png|webp))\)\s*$/)){close();o+=`<figure class="shot"><img src="${m[2]}" alt="${m[1]}" loading="lazy"><figcaption>${m[1]}</figcaption></figure>`}
  else if(m=l.match(/^##\s*(.*)/)){close();n++;const hid=pre+"-s"+n;subs&&subs.push([hid,m[1].replace(/\*\*/g,"")]);o+=`<h4 id="${hid}">`+inl(m[1])+"</h4>"}
  else if(l.trim()){close();o+="<p>"+inl(l)+"</p>"}else close()}
  close();return o}
